@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#10131b" />
+  <title>Расписание — учебный день</title>
+  <link rel="stylesheet" href="styles.css" />
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <script defer src="app.js"></script>
+</head>
+<body>
+  <main class="app-shell">
+    <header class="topbar">
+      <div><p class="eyebrow">ТВОЙ УЧЕБНЫЙ РИТМ</p><h1>Расписание</h1></div>
+      <button class="icon-button" id="addTop" aria-label="Добавить урок">＋</button>
+    </header>
+
+    <section class="hero panel">
+      <div class="hero-copy"><span class="live-dot"></span><span id="heroLabel">Загрузка дня…</span>
+        <h2 id="heroTitle">Всё по плану</h2><p id="heroSubtitle">Добавь занятия, чтобы начать</p></div>
+      <div class="hero-orbit"><span>✦</span></div>
+    </section>
+
+    <nav class="main-tabs" aria-label="Разделы">
+      <button class="main-tab active" data-view="schedule">Неделя</button>
+      <button class="main-tab" data-view="appearance">Внешний вид</button>
+    </nav>
+
+    <section id="scheduleView" class="view">
+      <div class="week-switch"><span>Неделя</span><div class="segmented" role="group" aria-label="Тип недели">
+        <button data-week="upper" class="selected">Числитель</button><button data-week="lower">Знаменатель</button>
+      </div></div>
+      <div class="day-strip" id="dayStrip" aria-label="Дни недели"></div>
+      <div class="day-heading"><div><p class="eyebrow" id="selectedDate"></p><h2 id="dayTitle">Понедельник</h2></div><span class="lesson-count" id="lessonCount">0 занятий</span></div>
+      <div id="timeline" class="timeline"></div>
+      <button class="add-lesson" id="addLesson"><span>＋</span> Добавить занятие</button>
+      <button class="sync-button" id="syncButton"><span>↗</span> Синхронизировать с ботом</button>
+      <p class="sync-note" id="syncNote">Уведомление придёт за 5 минут до конца урока</p>
+    </section>
+
+    <section id="appearanceView" class="view hidden">
+      <div class="appearance-intro"><p class="eyebrow">ТВОЁ ПРОСТРАНСТВО</p><h2>Настрой под себя</h2><p>Изменения сразу видны в превью расписания.</p></div>
+      <div class="preview panel"><div class="preview-top"><span class="preview-pill">СЕГОДНЯ</span><span>✦</span></div><h3>Математика</h3><p>09:00 — 10:30 · Каб. 204</p><div class="preview-progress"><i></i></div></div>
+      <div class="settings-group panel"><h3>Акцентный цвет</h3><div class="swatches" id="swatches">
+        <button data-color="#8b7cff" style="--swatch:#8b7cff" aria-label="Фиолетовый"></button><button data-color="#55d6be" style="--swatch:#55d6be" aria-label="Мятный"></button><button data-color="#ff9d6c" style="--swatch:#ff9d6c" aria-label="Персиковый"></button><button data-color="#f36f9c" style="--swatch:#f36f9c" aria-label="Розовый"></button><button data-color="#67a8ff" style="--swatch:#67a8ff" aria-label="Голубой"></button>
+      </div><label class="field-label" for="customColor">Свой HEX-код</label><div class="color-input"><span>#</span><input id="customColor" maxlength="6" value="8b7cff" aria-label="HEX-код цвета"></div></div>
+      <div class="settings-group panel"><h3>Стиль карточек</h3><div class="style-options">
+        <button data-style="glass" class="style-option selected"><span class="style-sample glass-sample"></span><b>Glass</b><small>Мягкое стекло</small></button>
+        <button data-style="oled" class="style-option"><span class="style-sample oled-sample"></span><b>OLED Black</b><small>Глубокий чёрный</small></button>
+        <button data-style="minimal" class="style-option"><span class="style-sample minimal-sample"></span><b>Minimal</b><small>Чистые линии</small></button>
+      </div></div>
+      <div class="settings-group panel"><label class="range-label" for="radiusRange"><span>Скругление углов</span><output id="radiusOutput">20 px</output></label><input id="radiusRange" type="range" min="8" max="32" value="20"></div>
+      <div class="settings-group panel"><label class="range-label" for="fontRange"><span>Размер текста</span><output id="fontOutput">16 px</output></label><input id="fontRange" type="range" min="14" max="20" value="16"></div>
+      <button class="sync-button" id="saveAppearance">Сохранить оформление</button>
+    </section>
+    <footer>Твой день, в твоём ритме <span>✦</span></footer>
+  </main>
+
+  <dialog id="lessonDialog"><form id="lessonForm" method="dialog">
+    <div class="dialog-head"><div><p class="eyebrow">РАСПИСАНИЕ</p><h2 id="formHeading">Новое занятие</h2></div><button type="button" class="icon-button close-dialog" aria-label="Закрыть">×</button></div>
+    <input type="hidden" id="lessonId"><label>Предмет<input id="subject" required maxlength="70" placeholder="Например, физика"></label>
+    <div class="form-row"><label>Начало<input id="startTime" required type="time" value="09:00"></label><label>Окончание<input id="endTime" required type="time" value="10:30"></label></div>
+    <label>Кабинет<input id="room" maxlength="30" placeholder="Например, 204"></label>
+    <label>Заметка / ДЗ<textarea id="note" rows="3" maxlength="300" placeholder="Что нужно подготовить?"></textarea></label>
+    <label>Неделя<select id="lessonWeek"><option value="both">Обе недели</option><option value="upper">Числитель</option><option value="lower">Знаменатель</option></select></label>
+    <div class="dialog-actions"><button type="button" class="delete-button hidden" id="deleteLesson">Удалить</button><button type="submit" class="save-button">Сохранить урок</button></div>
+  </form></dialog>
+</body>
+</html>
